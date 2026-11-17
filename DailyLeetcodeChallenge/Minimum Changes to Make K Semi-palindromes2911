@@ -1,0 +1,61 @@
+class Solution {
+    int[][] dp;
+    int[][] cost;
+    public int minimumChanges(String s, int k) {
+        dp = new int[s.length()+1][k+1];
+        for(int i=0; i<=s.length(); i++){
+            Arrays.fill(dp[i], -1);
+        }
+        cost = new int[s.length()][s.length()];
+        for(int i=0; i<s.length(); i++){
+            for(int j=i+1; j<s.length(); j++){
+                cost[i][j] = getCost(s, i, j);
+            }
+        }
+        return solve(s, 0, k);
+    }
+    public int solve(String s, int index, int k){
+        if(s.length() == index && k == 0){
+            return 0;
+        }
+        if(s.length()<index || k<0 || (k == 0 && index != s.length())){
+            return Integer.MAX_VALUE;
+        }
+        if(dp[index][k] != -1){
+            return dp[index][k];
+        }
+        int maxEnd = s.length()-2*(k-1)-1;
+        int ans = Integer.MAX_VALUE;
+        int remainingCost = Integer.MAX_VALUE;
+        for(int end = index+1; end <= maxEnd; end++){
+            int cost1 = cost[index][end];
+            remainingCost = solve(s, end+1, k-1);
+            if(remainingCost != Integer.MAX_VALUE){
+                ans = Math.min(ans, cost1+remainingCost);
+            }
+        }
+        return dp[index][k] = ans;
+    }
+    public int getCost(String s, int start, int end){
+        int len = end-start+1;
+        int minCost = Integer.MAX_VALUE;
+
+        for(int d=1; d<len; d++){
+            if(len%d != 0) continue;
+            int count = 0;
+            for(int i=0; i<d; i++){
+                int left = start+i;
+                int right = start+i+((len-i-1)/d)*d;
+                while(left<right){
+                    if(s.charAt(left) != s.charAt(right)){
+                        count++;
+                    }
+                    left += d;
+                    right -= d;
+                }
+            }
+            minCost = Math.min(minCost, count); 
+        }
+        return minCost;
+    }
+}
